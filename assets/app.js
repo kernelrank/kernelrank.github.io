@@ -1,4 +1,4 @@
-/* OpRank — static leaderboard renderer. No dependencies. */
+/* KernelRank — static leaderboard renderer. No dependencies. */
 
 (function () {
   "use strict";
@@ -15,7 +15,7 @@
 
   var btn = document.getElementById("themebtn");
   try {
-    var saved = localStorage.getItem("oprank-theme");
+    var saved = localStorage.getItem("kernelrank-theme");
     if (saved) document.documentElement.setAttribute("data-theme", saved);
   } catch (e) { /* private mode */ }
 
@@ -26,7 +26,7 @@
     }
     var next = cur === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
-    try { localStorage.setItem("oprank-theme", next); } catch (e) {}
+    try { localStorage.setItem("kernelrank-theme", next); } catch (e) {}
   });
 
   /* ---------- helpers ---------- */

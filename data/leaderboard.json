@@ -1,5 +1,5 @@
 {
-  "name": "OpRank",
+  "name": "KernelRank",
   "tagline": "Which models write the fastest operators for domestic AI accelerators?",
   "tagline_zh": "国产加速卡算子优化能力排行榜",
   "updated": "2026-12-01",
