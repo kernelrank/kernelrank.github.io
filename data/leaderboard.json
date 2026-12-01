@@ -1,0 +1,53 @@
+{
+  "name": "OpRank",
+  "tagline": "Which models write the fastest operators for domestic AI accelerators?",
+  "tagline_zh": "国产加速卡算子优化能力排行榜",
+  "updated": "2026-12-01",
+  "placeholder": true,
+  "placeholder_note": "示例数据，用于展示页面结构。真实成绩填入后请把 placeholder 设为 false。",
+  "backends": [
+    {
+      "id": "ascend-950pr",
+      "name": "Ascend 950PR",
+      "vendor": "华为昇腾",
+      "stack": "CANN / Ascend C",
+      "status": "active"
+    },
+    {
+      "id": "ppu",
+      "name": "PPU",
+      "vendor": "—",
+      "stack": "—",
+      "status": "planned"
+    }
+  ],
+  "metrics": {
+    "score": {
+      "label": "Score",
+      "desc": "30 + 70 × perf_ratio，正确性未全通则为 0"
+    },
+    "speedup": {
+      "label": "Mean Spd",
+      "desc": "相对官方基线实现的几何平均加速比"
+    },
+    "pass": {
+      "label": "Pass",
+      "desc": "通过全部精度用例的算子占比"
+    }
+  },
+  "entries": [
+    {
+      "backend": "ascend-950pr",
+      "model": "示例模型 A",
+      "org": "—",
+      "score": 0,
+      "speedup": 0,
+      "pass_rate": 0,
+      "ops_passed": 0,
+      "ops_total": 60,
+      "levels": { "l1": 0, "l2": 0, "l3": 0, "l4": 0, "l5": 0 },
+      "date": "—",
+      "submission": null
+    }
+  ]
+}
