@@ -4,6 +4,7 @@
     "name": "Dense GEMM",
     "workload": "Llama 3.1 attention output projection",
     "family": "基础算子",
+    "family_en": "Primitive ops",
     "cases": 5
   },
   {
@@ -11,6 +12,7 @@
     "name": "Grouped GEMM",
     "workload": "CANN grouped matrix multiplication",
     "family": "基础算子",
+    "family_en": "Primitive ops",
     "cases": 5
   },
   {
@@ -18,6 +20,7 @@
     "name": "Spatial convolution",
     "workload": "Stable Diffusion 1.x UNet",
     "family": "基础算子",
+    "family_en": "Primitive ops",
     "cases": 5
   },
   {
@@ -25,6 +28,7 @@
     "name": "GroupNorm",
     "workload": "Stable Diffusion 1.x UNet",
     "family": "基础算子",
+    "family_en": "Primitive ops",
     "cases": 5
   },
   {
@@ -32,6 +36,7 @@
     "name": "Wan linear",
     "workload": "Wan 2.2 video DiT projection",
     "family": "基础算子",
+    "family_en": "Primitive ops",
     "cases": 5
   },
   {
@@ -39,6 +44,7 @@
     "name": "RMSNorm",
     "workload": "Qwen3-30B-A3B affine normalization",
     "family": "基础算子",
+    "family_en": "Primitive ops",
     "cases": 5
   },
   {
@@ -46,6 +52,7 @@
     "name": "Paged GQA",
     "workload": "Qwen3-30B-A3B decode",
     "family": "复合算子",
+    "family_en": "Composite ops",
     "cases": 8
   },
   {
@@ -53,6 +60,7 @@
     "name": "Ragged GQA",
     "workload": "Qwen3-30B-A3B prefill",
     "family": "复合算子",
+    "family_en": "Composite ops",
     "cases": 8
   },
   {
@@ -60,6 +68,7 @@
     "name": "Paged MLA",
     "workload": "DeepSeek-V3 decode",
     "family": "复合算子",
+    "family_en": "Composite ops",
     "cases": 8
   },
   {
@@ -67,6 +76,7 @@
     "name": "H3 attention",
     "workload": "MiniMax-H3 captured Q shapes and inferred layout",
     "family": "复合算子",
+    "family_en": "Composite ops",
     "cases": 3
   },
   {
@@ -74,6 +84,7 @@
     "name": "Residual RMSNorm",
     "workload": "Qwen3-30B-A3B",
     "family": "融合子图",
+    "family_en": "Fused subgraphs",
     "cases": 6
   },
   {
@@ -81,6 +92,7 @@
     "name": "Gated MLP",
     "workload": "Gemma 3 gate and up projections with activation",
     "family": "融合子图",
+    "family_en": "Fused subgraphs",
     "cases": 6
   },
   {
@@ -88,6 +100,7 @@
     "name": "Attention output projection",
     "workload": "Kimi-K2 output reshape and projection",
     "family": "融合子图",
+    "family_en": "Fused subgraphs",
     "cases": 6
   },
   {
@@ -95,6 +108,7 @@
     "name": "FLUX FFN",
     "workload": "FLUX.1 feed-forward subgraph",
     "family": "融合子图",
+    "family_en": "Fused subgraphs",
     "cases": 6
   },
   {
@@ -102,6 +116,7 @@
     "name": "Adaptive LayerNorm",
     "workload": "Stable Diffusion 3.5 conditional modulation",
     "family": "融合子图",
+    "family_en": "Fused subgraphs",
     "cases": 6
   },
   {
@@ -109,6 +124,7 @@
     "name": "QK-normalized attention",
     "workload": "Stable Diffusion 3.5 attention subgraph",
     "family": "融合子图",
+    "family_en": "Fused subgraphs",
     "cases": 6
   },
   {
@@ -116,6 +132,7 @@
     "name": "VAE residual subgraph",
     "workload": "Sana-Sprint convolution, normalization, and residual",
     "family": "融合子图",
+    "family_en": "Fused subgraphs",
     "cases": 6
   },
   {
@@ -123,6 +140,7 @@
     "name": "Video RoPE attention",
     "workload": "Wan 2.2 video attention with three-axis RoPE",
     "family": "融合子图",
+    "family_en": "Fused subgraphs",
     "cases": 6
   },
   {
@@ -130,6 +148,7 @@
     "name": "Variable-length attention",
     "workload": "Qwen-Image-Edit visual attention",
     "family": "融合子图",
+    "family_en": "Fused subgraphs",
     "cases": 6
   },
   {
@@ -137,6 +156,7 @@
     "name": "Gate/up and SwiGLU",
     "workload": "MiniMax-H3 MLP shape inferred from token counts",
     "family": "融合子图",
+    "family_en": "Fused subgraphs",
     "cases": 3
   }
 ]

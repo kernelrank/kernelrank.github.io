@@ -4,7 +4,194 @@ const $ = (id) => document.getElementById(id);
 const points = (value) => value.toFixed(2);
 const speedup = (saving) => `${(1 / (1 - saving)).toFixed(2)}×`;
 const usd = (value) => `$${value.toFixed(2)}`;
-const state = { backend: "overall", key: "score", descending: true };
+
+/* ---------------------------------------------------------------- language */
+
+const STRINGS = {
+  zh: {
+    toggle: "EN",
+    toggleLang: "en",
+    title: "KernelRank · 跨加速卡算子优化评测",
+    description: "KernelRank 在三种 AI 加速卡上评测八个语言模型的多轮算子优化能力，比较独立复测成绩、搜索预算和 API 成本。",
+    nav_aria: "站点导航",
+    nav_board: "排行榜",
+    nav_budgets: "预算对比",
+    nav_scoring: "评分规则",
+    hero_lede: "在相同的 20 道任务上比较八个大语言模型。模型根据真机反馈多轮修改实现，最终得分结合独立复测的耗时节省和正确性。",
+    hero_cta_board: "查看排行榜",
+    hero_cta_paper: "阅读论文",
+    fact_tasks: "Hotspot-20 任务",
+    fact_cases: "固定测试用例",
+    fact_models: "大语言模型",
+    fact_budget: "每次搜索的候选评测预算",
+    noscript: "请启用 JavaScript 查看交互排行榜。",
+    board_title: "KernelRank 排行榜",
+    board_filters_aria: "排行榜设备",
+    board_table_aria: "模型排名和得分详情",
+    board_caption: "完整预算下的发布成绩。API 费用按每题估算，单位为美元。",
+    board_context_overall: "跨平台总分是三台设备得分的等权平均。点击列标题可按指标排序。",
+    board_context_device: (device) => `${device} · 每个模型在 20 道任务上接受独立复测。`,
+    col_rank: "排名",
+    col_model: "模型",
+    col_score: "总分 / 100",
+    col_speed: "速度分 / 80",
+    col_correctness: "正确性 / 20",
+    col_savings: "平均省时",
+    col_speedup: "复测等效加速比",
+    col_passed: "通过复测",
+    col_cost: "API 费用 / 题",
+    budgets_title: "不同搜索预算下的表现",
+    budgets_desc: "按相同设备和预算比较搜索阶段的最佳等效加速比。",
+    callout_lead: "昇腾上的领先者随预算口径变化。",
+    callout_body: "700 万已报告 token 时，Astra 以 1.54× 领先 Neon 的 1.44×。评测满 80 个候选时，Neon 以 1.76× 领先 Astra 的 1.64×。",
+    ctrl_device: "设备",
+    ctrl_mode: "预算口径",
+    mode_candidate: "候选评测次数",
+    mode_tokens: "已报告 token",
+    ctrl_candidates: "每题候选数",
+    ctrl_tokens: "每题 token 预算",
+    tokens_1m: "100 万",
+    tokens_7m: "700 万",
+    search_table_aria: "搜索预算对比结果",
+    search_col_saving: "平均耗时节省",
+    search_col_speedup: "等效加速比",
+    search_uncovered: "未覆盖该预算",
+    search_limit_tokens: (budget) => `每题 ${budget ? "700" : "100"} 万已报告 token`,
+    search_limit_candidates: (budget) => `每题 ${budget} 次计数候选评测`,
+    search_status: (limit) => `${limit}。搜索阶段以同卡 eager 为起点；token 轨迹未覆盖该预算时留空。`,
+    cost_title: "性能与 API 成本",
+    cost_desc: "每个点代表一个模型。横轴为三台设备的每题平均估算费用，纵轴为独立复测的等效加速比。",
+    cost_alt: "八个模型在平均 API 成本与等效复测加速比上的 Pareto 前沿。",
+    cost_caption: "连线标出 Pareto 前沿上的模型。在这些点上，其他模型无法以更低成本达到相同或更高的加速效果。",
+    scoring_title: "评分规则",
+    scoring_speed_title: "速度分 · 80 分",
+    scoring_speed_body: "按独立复测结果计算每题相对于同卡 PyTorch eager 的耗时节省率，再对全部 20 题等权平均。没有通过复测或慢于 eager 的题，速度收益记为零。",
+    scoring_correct_title: "正确性 · 20 分",
+    scoring_correct_body: "每题通过独立复测得 0.75 分，首个计数候选通过正确性检查再得 0.25 分。两部分分别最高 15 分和 5 分。",
+    scoring_speedup_title: "等效加速比",
+    scoring_speedup_body: "等效加速比 = 1 ÷ (1 − 平均耗时节省率)。平均省时 50% 对应 2×。搜索曲线按当时的最优合格候选计算，最终榜按独立复测计算。",
+    tasks_title: "Hotspot-20 题库",
+    tasks_desc: "任务来自语言、图像和视频工作负载，以及通用算子。",
+    tasks_summary: "查看 20 道任务及 114 个用例的分布",
+    tasks_table_aria: "Hotspot-20 任务清单",
+    task_col_task: "任务",
+    task_col_family: "分类",
+    task_col_workload: "工作负载",
+    task_col_cases: "用例数",
+    load_error: "评测数据加载失败。请刷新页面后重试。",
+  },
+  en: {
+    toggle: "中文",
+    toggleLang: "zh-CN",
+    title: "KernelRank · Kernel optimization across accelerators",
+    description: "KernelRank evaluates eight language models on multi-round kernel optimization across three AI accelerators, comparing independently re-measured results, search budgets and API cost.",
+    nav_aria: "Site navigation",
+    nav_board: "Leaderboard",
+    nav_budgets: "Budgets",
+    nav_scoring: "Scoring",
+    hero_lede: "Eight language models compared on the same 20 tasks. Each model revises its implementation over several rounds using feedback from real hardware; the final score combines independently re-measured latency savings with correctness.",
+    hero_cta_board: "View the leaderboard",
+    hero_cta_paper: "Read the paper",
+    fact_tasks: "Hotspot-20 tasks",
+    fact_cases: "fixed test cases",
+    fact_models: "language models",
+    fact_budget: "candidate evaluations per search",
+    noscript: "Enable JavaScript to use the interactive leaderboard.",
+    board_title: "KernelRank leaderboard",
+    board_filters_aria: "Leaderboard device",
+    board_table_aria: "Model ranks and score detail",
+    board_caption: "Published results at the full budget. API cost is estimated per task, in US dollars.",
+    board_context_overall: "The cross-platform total is the equal-weight mean of the three device scores. Click a column header to sort.",
+    board_context_device: (device) => `${device} · every model is independently re-measured on the 20 tasks.`,
+    col_rank: "Rank",
+    col_model: "Model",
+    col_score: "Total / 100",
+    col_speed: "Speed / 80",
+    col_correctness: "Correctness / 20",
+    col_savings: "Mean saving",
+    col_speedup: "Re-measured speedup",
+    col_passed: "Passed",
+    col_cost: "API cost / task",
+    budgets_title: "Performance by search budget",
+    budgets_desc: "Best equivalent speedup reached during search, compared at the same device and budget.",
+    callout_lead: "On Ascend the leader depends on how the budget is measured.",
+    callout_body: "At 7M reported tokens, Astra leads with 1.54× against Neon's 1.44×. At a full 80 evaluated candidates, Neon leads with 1.76× against Astra's 1.64×.",
+    ctrl_device: "Device",
+    ctrl_mode: "Budget measure",
+    mode_candidate: "Candidate evaluations",
+    mode_tokens: "Reported tokens",
+    ctrl_candidates: "Candidates per task",
+    ctrl_tokens: "Token budget per task",
+    tokens_1m: "1M",
+    tokens_7m: "7M",
+    search_table_aria: "Search-budget comparison",
+    search_col_saving: "Mean latency saved",
+    search_col_speedup: "Equivalent speedup",
+    search_uncovered: "not covered at this budget",
+    search_limit_tokens: (budget) => `${budget ? "7M" : "1M"} reported tokens per task`,
+    search_limit_candidates: (budget) => `${budget} counted candidate evaluations per task`,
+    search_status: (limit) => `${limit}. Search starts from eager on the same card; a row is left blank where the token trace does not cover the budget.`,
+    cost_title: "Performance and API cost",
+    cost_desc: "Each point is one model. The horizontal axis is the estimated average cost per task across the three devices; the vertical axis is the equivalent speedup from independent re-measurement.",
+    cost_alt: "Pareto front of eight models over average API cost and equivalent re-measured speedup.",
+    cost_caption: "The connected points mark the Pareto front: no other model reaches the same or a higher speedup at a lower cost.",
+    scoring_title: "Scoring",
+    scoring_speed_title: "Speed · 80 points",
+    scoring_speed_body: "From the independent re-measurement, each task's latency saving is taken against PyTorch eager on the same card, then averaged with equal weight over all 20 tasks. A task that fails re-measurement, or runs slower than eager, contributes no speed gain.",
+    scoring_correct_title: "Correctness · 20 points",
+    scoring_correct_body: "Each task earns 0.75 points for passing the independent re-measurement, and a further 0.25 points when its first counted candidate passes the correctness check — at most 15 and 5 points respectively.",
+    scoring_speedup_title: "Equivalent speedup",
+    scoring_speedup_body: "Equivalent speedup = 1 ÷ (1 − mean latency saving), so saving 50% on average corresponds to 2×. Search curves use the best qualifying candidate so far; the final board uses the independent re-measurement.",
+    tasks_title: "The Hotspot-20 task set",
+    tasks_desc: "Tasks are drawn from language, image and video workloads, plus general-purpose operators.",
+    tasks_summary: "Show all 20 tasks and how the 114 cases are distributed",
+    tasks_table_aria: "Hotspot-20 task list",
+    task_col_task: "Task",
+    task_col_family: "Category",
+    task_col_workload: "Workload",
+    task_col_cases: "Cases",
+    load_error: "Failed to load the benchmark data. Refresh the page to try again.",
+  },
+};
+
+function initialLanguage() {
+  try {
+    const saved = localStorage.getItem("kernelrank-lang");
+    if (saved === "zh" || saved === "en") return saved;
+  } catch (error) { /* storage blocked */ }
+  return (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+}
+
+const state = { backend: "overall", key: "score", descending: true, lang: initialLanguage() };
+
+const t = (key) => (STRINGS[state.lang][key] !== undefined ? STRINGS[state.lang][key] : STRINGS.zh[key]);
+
+/* `vendor` -> `vendor_en` when the English copy exists, Chinese otherwise. */
+const field = (object, name) =>
+  (state.lang === "en" && object[`${name}_en`]) || object[name];
+
+/* backends are [id, 中文名] or [id, 中文名, English name] */
+const backendName = ([, zh, en]) => (state.lang === "en" && en) || zh;
+
+function applyStaticText() {
+  document.documentElement.lang = state.lang === "en" ? "en" : "zh-CN";
+  document.title = t("title");
+  document.querySelector('meta[name="description"]').content = t("description");
+  const toggle = $("lang-toggle");
+  toggle.textContent = t("toggle");
+  toggle.lang = t("toggleLang");
+  for (const node of document.querySelectorAll("[data-i18n]")) {
+    node.textContent = t(node.dataset.i18n);
+  }
+  for (const node of document.querySelectorAll("[data-i18n-aria-label]")) {
+    node.setAttribute("aria-label", t(node.dataset.i18nAriaLabel));
+  }
+  for (const node of document.querySelectorAll("[data-i18n-alt]")) {
+    node.alt = t(node.dataset.i18nAlt);
+  }
+}
+
+/* ------------------------------------------------------------------ render */
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -40,6 +227,19 @@ function scoreCell(row) {
   return cell;
 }
 
+function renderFilters(data, search) {
+  $("board-filters").replaceChildren(...data.backends.map((backend) => {
+    const button = element("button", backendName(backend));
+    button.type = "button";
+    button.value = backend[0];
+    button.addEventListener("click", () => {
+      Object.assign(state, { backend: backend[0], key: "score", descending: true });
+      renderBoard(data, search);
+    });
+    return button;
+  }));
+}
+
 function renderBoard(data, search) {
   for (const button of $("board-filters").children) {
     button.setAttribute("aria-pressed", String(button.value === state.backend));
@@ -51,8 +251,8 @@ function renderBoard(data, search) {
   }
   const overall = state.backend === "overall";
   $("board-context").textContent = overall
-    ? "跨平台总分是三台设备得分的等权平均。点击列标题可按指标排序。"
-    : `${data.backends.find(([id]) => id === state.backend)[1]} · 每个模型在 20 道任务上接受独立复测。`;
+    ? t("board_context_overall")
+    : t("board_context_device")(backendName(data.backends.find(([id]) => id === state.backend)));
   const rows = data.entries.filter((row) => row.backend === state.backend).map((row) => ({
     ...row,
     ...byModel.get(row.model),
@@ -60,13 +260,13 @@ function renderBoard(data, search) {
     cost: overall ? row.cost : search[state.backend].find((item) => item.model === row.model).cost,
   }));
   const columns = [
-    ["rank", "排名", String], ["model", "模型", String], ["score", "总分 / 100", points],
-    ...(overall ? data.backends.slice(1).map(([key, name]) => [key, name, points]) : []),
-    ["speed", "速度分 / 80", points], ["correctness", "正确性 / 20", points],
-    ["savings", "平均省时", (x) => `${x.toFixed(1)}%`],
-    ["savingsSpeedup", "复测等效加速比", (x) => speedup(x / 100)],
-    ["passed", "通过复测", (_, row) => `${row.passed} / ${row.tasks}`],
-    ["cost", "API 费用 / 题", usd],
+    ["rank", t("col_rank"), String], ["model", t("col_model"), String], ["score", t("col_score"), points],
+    ...(overall ? data.backends.slice(1).map((backend) => [backend[0], backendName(backend), points]) : []),
+    ["speed", t("col_speed"), points], ["correctness", t("col_correctness"), points],
+    ["savings", t("col_savings"), (x) => `${x.toFixed(1)}%`],
+    ["savingsSpeedup", t("col_speedup"), (x) => speedup(x / 100)],
+    ["passed", t("col_passed"), (_, row) => `${row.passed} / ${row.tasks}`],
+    ["cost", t("col_cost"), usd],
   ];
   rows.sort((a, b) => (a[state.key] - b[state.key]) * (state.descending ? -1 : 1) || a.rank - b.rank);
   const header = element("tr");
@@ -106,6 +306,15 @@ function renderBoard(data, search) {
   }));
 }
 
+function renderDevices(data) {
+  const select = $("search-device");
+  const chosen = select.value;
+  select.replaceChildren(...data.backends
+    .filter(([id]) => id !== "overall")
+    .map((backend) => new Option(backendName(backend), backend[0])));
+  select.value = chosen || "ascend";
+}
+
 function renderSearch(search, overall) {
   const mode = $("search-mode").value;
   const device = $("search-device").value;
@@ -125,14 +334,26 @@ function renderSearch(search, overall) {
     tr.append(
       element("td", missing ? "—" : String(i + 1), "rank"),
       modelCell(item),
-      element("td", missing ? "未覆盖该预算" : `${(100 * item.saving).toFixed(1)}%`, "number"),
+      element("td", missing ? t("search_uncovered") : `${(100 * item.saving).toFixed(1)}%`, "number"),
       element("td", missing ? "—" : speedup(item.saving), "number")
     );
     return tr;
   }));
-  const limit = isTokens ? `每题 ${budget ? "700" : "100"} 万已报告 token` : `每题 ${budget} 次计数候选评测`;
-  $("search-status").textContent = `${limit}。搜索阶段以同卡 eager 为起点；token 轨迹未覆盖该预算时留空。`;
+  const limit = isTokens ? t("search_limit_tokens")(budget) : t("search_limit_candidates")(budget);
+  $("search-status").textContent = t("search_status")(limit);
 }
+
+function renderTasks(tasks) {
+  $("task-body").replaceChildren(...tasks.map((task) => {
+    const tr = element("tr");
+    for (const value of [`${task.id} · ${task.name}`, field(task, "family"), task.workload, task.cases]) {
+      tr.append(element("td", String(value)));
+    }
+    return tr;
+  }));
+}
+
+/* -------------------------------------------------------------------- boot */
 
 async function load(path) {
   const response = await fetch(path);
@@ -140,35 +361,32 @@ async function load(path) {
   return response.json();
 }
 
+applyStaticText();
+
 Promise.all(["data/leaderboard.json", "data/search.json", "data/tasks.json"].map(load))
   .then(([data, search, tasks]) => {
     const overall = new Map(data.entries.filter((r) => r.backend === "overall").map((r) => [r.model, r]));
-    for (const [id, name] of data.backends) {
-      const button = element("button", name);
-      button.type = "button";
-      button.value = id;
-      button.addEventListener("click", () => {
-        Object.assign(state, { backend: id, key: "score", descending: true });
-        renderBoard(data, search);
-      });
-      $("board-filters").append(button);
-      if (id !== "overall") $("search-device").add(new Option(name, id));
-    }
+    renderFilters(data, search);
+    renderDevices(data);
     $("search-device").value = "ascend";
     for (const id of ["search-device", "search-mode", "candidate-input", "token-input"]) {
       $(id).addEventListener("input", () => renderSearch(search, overall));
     }
-    $("task-body").replaceChildren(...tasks.map((task) => {
-      const tr = element("tr");
-      for (const value of [`${task.id} · ${task.name}`, task.family, task.workload, task.cases]) {
-        tr.append(element("td", String(value)));
-      }
-      return tr;
-    }));
+    $("lang-toggle").addEventListener("click", () => {
+      state.lang = state.lang === "en" ? "zh" : "en";
+      try { localStorage.setItem("kernelrank-lang", state.lang); } catch (error) { /* storage blocked */ }
+      applyStaticText();
+      renderFilters(data, search);
+      renderDevices(data);
+      renderBoard(data, search);
+      renderSearch(search, overall);
+      renderTasks(tasks);
+    });
+    renderTasks(tasks);
     renderBoard(data, search);
     renderSearch(search, overall);
   })
   .catch(() => {
-    $("load-error").textContent = "评测数据加载失败。请刷新页面后重试。";
+    $("load-error").textContent = t("load_error");
     $("load-error").hidden = false;
   });

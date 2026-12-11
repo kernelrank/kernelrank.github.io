@@ -2,7 +2,8 @@
   "backends": [
     [
       "overall",
-      "综合排名"
+      "综合排名",
+      "Overall"
     ],
     [
       "rtx",
