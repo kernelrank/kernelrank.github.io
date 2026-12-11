@@ -210,7 +210,7 @@ function applyStaticText() {
   }
 }
 
-/* Public view counter, served by GoatCounter; stays hidden if it cannot be read. */
+/* Public view counter, served by our own endpoint; stays hidden if it cannot be read. */
 let pageviews = null;
 
 function renderPageviews() {
@@ -221,7 +221,7 @@ function renderPageviews() {
 }
 
 function loadPageviews() {
-  fetch("https://kernelrank.goatcounter.com/counter/TOTAL.json")
+  fetch("https://sumeru.site/kr/count.json")
     .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
     .then((data) => {
       const count = Number(String(data.count).replace(/[^0-9]/g, ""));

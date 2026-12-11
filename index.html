@@ -94,7 +94,18 @@
   </section>
 </main>
 <footer class="wrap footer"><span>KernelRank</span><span id="pageviews" hidden></span></footer>
-<!-- 浏览统计：GoatCounter，无 cookie、不采集个人数据；本地预览（localhost / file://）不计数 -->
-<script data-goatcounter="https://kernelrank.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<!-- 浏览统计：自建计数器，无 cookie、不保存 IP；本地预览（localhost / file://）不计数 -->
+<script>
+(function () {
+  try {
+    if (location.protocol === "file:" || /^(localhost$|127\.|0\.0\.0\.0$|\[?::1)/.test(location.hostname)) return;
+    new Image().src = "https://sumeru.site/kr/hit"
+      + "?p=" + encodeURIComponent(location.pathname)
+      + "&r=" + encodeURIComponent(document.referrer.slice(0, 200))
+      + "&t=" + encodeURIComponent(document.title)
+      + "&c=" + Date.now();
+  } catch (error) { /* counting must never break the page */ }
+})();
+</script>
 </body>
 </html>
