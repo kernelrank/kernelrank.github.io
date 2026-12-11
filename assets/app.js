@@ -79,6 +79,7 @@ const STRINGS = {
     task_col_workload: "工作负载",
     task_col_cases: "用例数",
     load_error: "评测数据加载失败。请刷新页面后重试。",
+    views: (count) => `浏览 ${count} 次`,
   },
   en: {
     toggle: "中文",
@@ -151,6 +152,7 @@ const STRINGS = {
     task_col_workload: "Workload",
     task_col_cases: "Cases",
     load_error: "Failed to load the benchmark data. Refresh the page to try again.",
+    views: (count, n) => `${count} view${n === 1 ? "" : "s"}`,
   },
 };
 
@@ -189,6 +191,30 @@ function applyStaticText() {
   for (const node of document.querySelectorAll("[data-i18n-alt]")) {
     node.alt = t(node.dataset.i18nAlt);
   }
+  renderPageviews();
+}
+
+/* Public view counter, served by GoatCounter; stays hidden if it cannot be read. */
+let pageviews = null;
+
+function renderPageviews() {
+  if (pageviews == null) return;
+  const node = $("pageviews");
+  node.textContent = t("views")(pageviews.toLocaleString(state.lang === "en" ? "en-US" : "zh-CN"), pageviews);
+  node.hidden = false;
+}
+
+function loadPageviews() {
+  fetch("https://kernelrank.goatcounter.com/counter/TOTAL.json")
+    .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+    .then((data) => {
+      const count = Number(String(data.count).replace(/[^0-9]/g, ""));
+      if (Number.isFinite(count)) {
+        pageviews = count;
+        renderPageviews();
+      }
+    })
+    .catch(() => { /* blocked or offline: leave the footer as it is */ });
 }
 
 /* ------------------------------------------------------------------ render */
@@ -362,6 +388,7 @@ async function load(path) {
 }
 
 applyStaticText();
+loadPageviews();
 
 Promise.all(["data/leaderboard.json", "data/search.json", "data/tasks.json"].map(load))
   .then(([data, search, tasks]) => {
