@@ -470,7 +470,7 @@ function renderCost() {
   const y = (value) => height - pad.bottom - ((value - yMin) / (yMax - yMin)) * (height - pad.top - pad.bottom);
 
   const svg = svgNode("svg", {
-    viewBox: `0 0 ${width} ${height}`, width, height,
+    viewBox: `0 0 ${width} ${height}`, width, height, class: compact ? "compact" : "",
     role: "img", "aria-label": t("chart_aria"),
   });
 
@@ -478,19 +478,19 @@ function renderCost() {
     const at = Number(value.toFixed(2));
     svg.append(svgNode("line", { class: "grid", x1: pad.left, x2: width - pad.right, y1: y(at), y2: y(at) }));
     svg.append(svgNode("text", {
-      x: pad.left - 9, y: y(at) + 4, "text-anchor": "end", "font-size": compact ? 11 : 12,
+      class: "tick", x: pad.left - 9, y: y(at) + 4, "text-anchor": "end",
     }, `${at.toFixed(1)}×`));
   }
 
   for (const at of [0.5, 1, 2, 5, 10, 20, 50, 100, 200]) {
     if (Math.log10(at) < xMin || Math.log10(at) > xMax) continue;
     svg.append(svgNode("text", {
-      x: x(at), y: height - pad.bottom + 20, "text-anchor": "middle", "font-size": 12,
+      class: "tick", x: x(at), y: height - pad.bottom + 21, "text-anchor": "middle",
     }, String(at)));
   }
 
   svg.append(svgNode("line", {
-    class: "grid", x1: pad.left, x2: width - pad.right,
+    class: "axis-line", x1: pad.left, x2: width - pad.right,
     y1: height - pad.bottom, y2: height - pad.bottom,
   }));
   svg.append(svgNode("text", {
@@ -500,7 +500,6 @@ function renderCost() {
   const titleY = (pad.top + height - pad.bottom) / 2;
   const yTitle = svgNode("text", {
     class: "axis-title", x: titleX, y: titleY, "text-anchor": "middle",
-    "font-size": compact ? 12 : 13,
     transform: `rotate(-90 ${titleX} ${titleY})`,
   }, t("chart_y"));
   svg.append(yTitle);
