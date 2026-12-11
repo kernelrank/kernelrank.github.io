@@ -1,54 +1,142 @@
-{
-  "source": "CANNBench official task set",
-  "levels": {
-    "l1": {
-      "label": "Level 1",
-      "desc": "单一逐元素算子",
-      "tasks": ["exp", "swi_glu"]
-    },
-    "l2": {
-      "label": "Level 2",
-      "desc": "归约 / 索引 / 归一化",
-      "tasks": [
-        "apply_rotary_pos_emb", "arg_max", "cross_entropy_loss", "cummin",
-        "dynamic_quant", "gather", "gcd", "grid_sampler_3d",
-        "image_resize_normalize", "rms_norm", "scatter", "softmax",
-        "unsorted_segment_sum"
-      ]
-    },
-    "l3": {
-      "label": "Level 3",
-      "desc": "卷积 / 量化矩阵乘 / MoE 路由",
-      "tasks": [
-        "add_rms_norm_dynamic_quant", "aggregate_hidden", "aggregate_hidden_grad",
-        "categorical_embedding_bag", "conv_2d", "conv_3d_backprop_filter",
-        "depthwise_conv_2d", "dequant_swiglu_quant", "dilation_2d",
-        "embedding_hash_table_lookup_or_insert", "engram_gate_fusion",
-        "grouped_matmul", "kv_cache_append", "mhc_post_grad", "mhc_sinkhorn",
-        "moe_gating_top_k_softmax", "moe_re_routing", "nms",
-        "q4_0_dequant_matmul", "quant_matmul", "roi_align",
-        "scatter_block_update", "strided_slice", "top_k", "transpose",
-        "unique", "weight_quant_batch_matmul"
-      ]
-    },
-    "l4": {
-      "label": "Level 4",
-      "desc": "融合注意力 / 序列模型",
-      "tasks": [
-        "attention_residual", "dynamic_mx_quant", "fft_conv",
-        "flash_attention_score_grad_enhance", "fused_causal_conv1d", "gqa",
-        "grouped_matmul_swiglu_quant", "linear_cross_entropy", "lstm", "mla",
-        "mla_prolog", "selective_scan", "sparse_flash_attention"
-      ]
-    },
-    "l5": {
-      "label": "Level 5",
-      "desc": "前沿稀疏 / 线性注意力",
-      "tasks": [
-        "compressed_sparse_attention_core", "kimi_delta_attention",
-        "lact_ttt_chunk", "sparse_lightning_indexer_grad_kl_loss_enhance",
-        "tensor_program_vm"
-      ]
-    }
+[
+  {
+    "id": "B01",
+    "name": "Dense GEMM",
+    "workload": "Llama 3.1 attention output projection",
+    "family": "基础算子",
+    "cases": 5
+  },
+  {
+    "id": "B02",
+    "name": "Grouped GEMM",
+    "workload": "CANN grouped matrix multiplication",
+    "family": "基础算子",
+    "cases": 5
+  },
+  {
+    "id": "B03",
+    "name": "Spatial convolution",
+    "workload": "Stable Diffusion 1.x UNet",
+    "family": "基础算子",
+    "cases": 5
+  },
+  {
+    "id": "B04",
+    "name": "GroupNorm",
+    "workload": "Stable Diffusion 1.x UNet",
+    "family": "基础算子",
+    "cases": 5
+  },
+  {
+    "id": "B05",
+    "name": "Wan linear",
+    "workload": "Wan 2.2 video DiT projection",
+    "family": "基础算子",
+    "cases": 5
+  },
+  {
+    "id": "B06",
+    "name": "RMSNorm",
+    "workload": "Qwen3-30B-A3B affine normalization",
+    "family": "基础算子",
+    "cases": 5
+  },
+  {
+    "id": "C01",
+    "name": "Paged GQA",
+    "workload": "Qwen3-30B-A3B decode",
+    "family": "复合算子",
+    "cases": 8
+  },
+  {
+    "id": "C02",
+    "name": "Ragged GQA",
+    "workload": "Qwen3-30B-A3B prefill",
+    "family": "复合算子",
+    "cases": 8
+  },
+  {
+    "id": "C03",
+    "name": "Paged MLA",
+    "workload": "DeepSeek-V3 decode",
+    "family": "复合算子",
+    "cases": 8
+  },
+  {
+    "id": "C04",
+    "name": "H3 attention",
+    "workload": "MiniMax-H3 captured Q shapes and inferred layout",
+    "family": "复合算子",
+    "cases": 3
+  },
+  {
+    "id": "F01",
+    "name": "Residual RMSNorm",
+    "workload": "Qwen3-30B-A3B",
+    "family": "融合子图",
+    "cases": 6
+  },
+  {
+    "id": "F02",
+    "name": "Gated MLP",
+    "workload": "Gemma 3 gate and up projections with activation",
+    "family": "融合子图",
+    "cases": 6
+  },
+  {
+    "id": "F03",
+    "name": "Attention output projection",
+    "workload": "Kimi-K2 output reshape and projection",
+    "family": "融合子图",
+    "cases": 6
+  },
+  {
+    "id": "F04",
+    "name": "FLUX FFN",
+    "workload": "FLUX.1 feed-forward subgraph",
+    "family": "融合子图",
+    "cases": 6
+  },
+  {
+    "id": "F05",
+    "name": "Adaptive LayerNorm",
+    "workload": "Stable Diffusion 3.5 conditional modulation",
+    "family": "融合子图",
+    "cases": 6
+  },
+  {
+    "id": "F06",
+    "name": "QK-normalized attention",
+    "workload": "Stable Diffusion 3.5 attention subgraph",
+    "family": "融合子图",
+    "cases": 6
+  },
+  {
+    "id": "F07",
+    "name": "VAE residual subgraph",
+    "workload": "Sana-Sprint convolution, normalization, and residual",
+    "family": "融合子图",
+    "cases": 6
+  },
+  {
+    "id": "F08",
+    "name": "Video RoPE attention",
+    "workload": "Wan 2.2 video attention with three-axis RoPE",
+    "family": "融合子图",
+    "cases": 6
+  },
+  {
+    "id": "F09",
+    "name": "Variable-length attention",
+    "workload": "Qwen-Image-Edit visual attention",
+    "family": "融合子图",
+    "cases": 6
+  },
+  {
+    "id": "F10",
+    "name": "Gate/up and SwiGLU",
+    "workload": "MiniMax-H3 MLP shape inferred from token counts",
+    "family": "融合子图",
+    "cases": 3
   }
-}
+]

@@ -3,81 +3,92 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KernelRank</title>
-<meta name="description" content="KernelRank — 国产加速卡算子优化能力排行榜：各家模型在昇腾、PPU 等芯片上生成算子的性能与正确性排名。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b4532a'/%3E%3Cg fill='%23fff'%3E%3Crect x='7' y='18' width='5' height='7' rx='1.5'/%3E%3Crect x='13.5' y='12' width='5' height='13' rx='1.5'/%3E%3Crect x='20' y='7' width='5' height='18' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+<title>KernelRank · 跨加速卡算子优化评测</title>
+<meta name="description" content="KernelRank 在三种 AI 加速卡上评测八个语言模型的多轮算子优化能力，比较独立复测成绩、搜索预算和 API 成本。">
 <link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
 </head>
 <body>
-
-<header class="site">
-  <div class="wrap">
-    <div class="brandrow">
-      <div>
-        <h1 class="brand"><span class="op">Kernel</span>Rank</h1>
-        <p class="tag" id="tagline"></p>
-        <p class="tag-zh" id="tagline-zh"></p>
-      </div>
-      <button class="themebtn" id="themebtn" type="button">切换主题</button>
-    </div>
-    <div class="stats" id="stats"></div>
-  </div>
+<header class="masthead">
+  <nav class="wrap navigation" aria-label="站点导航">
+    <a href="#" class="wordmark">KernelRank</a>
+    <div class="nav-links"><a href="#leaderboard">排行榜</a><a href="#budgets">预算对比</a><a href="#scoring">评分规则</a></div>
+  </nav>
 </header>
-
 <main class="wrap">
+  <section class="hero">
+    <h1>How Language Models Refine Native Kernels Across Accelerators</h1>
+    <p>在相同的 20 道任务上比较八个大语言模型。模型根据真机反馈多轮修改实现，最终得分结合独立复测的耗时节省和正确性。</p>
+    <div class="hero-links">
+      <a class="primary" href="#leaderboard">查看排行榜 <span aria-hidden="true">↓</span></a>
+      <a href="assets/kernelrank-paper.pdf">阅读论文 <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <dl class="facts">
+    <div><dd>20</dd><dt>Hotspot-20 任务</dt></div>
+    <div><dd>114</dd><dt>固定测试用例</dt></div>
+    <div><dd>8</dd><dt>大语言模型</dt></div>
+    <div><dd>80</dd><dt>每次搜索的候选评测预算</dt></div>
+  </dl>
+  <noscript><p>请启用 JavaScript 查看交互排行榜。</p></noscript>
+  <p class="error" id="load-error" role="alert" hidden></p>
 
-  <div class="notice" id="notice" hidden></div>
-
-  <div class="tabs" id="tabs" role="tablist"></div>
-
-  <div class="tablecard">
-    <table id="board">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Model</th>
-          <th class="sortable" data-key="score">Score <span class="arrow">▼</span></th>
-          <th class="sortable" data-key="speedup">Mean Spd <span class="arrow">▼</span></th>
-          <th class="sortable" data-key="pass_rate">Pass <span class="arrow">▼</span></th>
-          <th class="sortable hide-sm" data-key="ops_passed">Ops <span class="arrow">▼</span></th>
-          <th class="hide-sm">L1–L5</th>
-          <th class="hide-sm">Date</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
-    <div class="empty" id="emptystate" hidden></div>
-  </div>
-
-  <section class="block">
-    <h2>评分口径</h2>
-    <p class="sub">正确性是硬门槛：任一精度用例不通过，该算子记 0 分，不计入加速比。</p>
-    <dl class="metrics" id="metrics"></dl>
+  <section class="section" id="leaderboard" aria-labelledby="leaderboard-title">
+    <h2 id="leaderboard-title">KernelRank 排行榜</h2>
+    <p id="board-context" class="description">跨平台总分是三台设备得分的等权平均。</p>
+    <div class="filters" id="board-filters" aria-label="排行榜设备" role="group"></div>
+    <div class="table-frame" tabindex="0" role="region" aria-label="模型排名和得分详情">
+      <table id="board">
+        <thead id="board-head"></thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+    <p class="caption">完整预算下的发布成绩。API 费用按每题估算，单位为美元。</p>
   </section>
 
-  <section class="block">
-    <h2>题目构成</h2>
-    <p class="sub" id="taskssub"></p>
-    <div class="levelgrid" id="levels"></div>
+  <section class="section" id="budgets" aria-labelledby="budgets-title">
+    <h2 id="budgets-title">不同搜索预算下的表现</h2>
+    <p class="description">按相同设备和预算比较搜索阶段的最佳等效加速比。</p>
+    <div class="callout"><strong>昇腾上的领先者随预算口径变化。</strong> 700 万已报告 token 时，Astra 以 1.54× 领先 Neon 的 1.44×。评测满 80 个候选时，Neon 以 1.76× 领先 Astra 的 1.64×。</div>
+    <div class="controls">
+      <label>设备<select id="search-device"></select></label>
+      <label>预算口径<select id="search-mode"><option value="candidate">候选评测次数</option><option value="tokens">已报告 token</option></select></label>
+      <label id="candidate-control">每题候选数 <span id="candidate-value">80</span><input id="candidate-input" type="range" min="0" max="80" value="80"></label>
+      <label id="token-control" hidden>每题 token 预算<select id="token-input"><option value="0">100 万</option><option value="1">700 万</option></select></label>
+    </div>
+    <div class="table-frame" tabindex="0" role="region" aria-label="搜索预算对比结果">
+      <table class="search-table">
+        <thead><tr><th scope="col">排名</th><th scope="col">模型</th><th scope="col">平均耗时节省</th><th scope="col">等效加速比</th></tr></thead>
+        <tbody id="search-body"></tbody>
+      </table>
+    </div>
+    <p id="search-status" class="caption" aria-live="polite"></p>
   </section>
 
-  <section class="block">
-    <h2>提交成绩</h2>
-    <p class="sub">
-      提交需要附完整可复现材料：算子源码、构建脚本、精度用例输出、性能采集日志，
-      以及运行所用的芯片型号与软件栈版本。审核通过后进榜。
-    </p>
+  <section class="section" id="cost" aria-labelledby="cost-title">
+    <h2 id="cost-title">性能与 API 成本</h2>
+    <p class="description">每个点代表一个模型。横轴为三台设备的每题平均估算费用，纵轴为独立复测的等效加速比。</p>
+    <figure class="figure"><img width="1350" height="1044" src="assets/figures/api-cost.webp" loading="lazy" alt="八个模型在平均 API 成本与等效复测加速比上的 Pareto 前沿。"><figcaption>连线标出 Pareto 前沿上的模型。在这些点上，其他模型无法以更低成本达到相同或更高的加速效果。</figcaption></figure>
   </section>
 
+  <section class="section" id="scoring" aria-labelledby="scoring-title">
+    <h2 id="scoring-title">评分规则</h2>
+    <div class="method-grid">
+      <article><h3>速度分 · 80 分</h3><p>按独立复测结果计算每题相对于同卡 PyTorch eager 的耗时节省率，再对全部 20 题等权平均。没有通过复测或慢于 eager 的题，速度收益记为零。</p></article>
+      <article><h3>正确性 · 20 分</h3><p>每题通过独立复测得 0.75 分，首个计数候选通过正确性检查再得 0.25 分。两部分分别最高 15 分和 5 分。</p></article>
+      <article><h3>等效加速比</h3><p>等效加速比 = 1 ÷ (1 − 平均耗时节省率)。平均省时 50% 对应 2×。搜索曲线按当时的最优合格候选计算，最终榜按独立复测计算。</p></article>
+    </div>
+  </section>
+  <section class="section" id="tasks" aria-labelledby="tasks-title">
+    <h2 id="tasks-title">Hotspot-20 题库</h2>
+    <p class="description">任务来自语言、图像和视频工作负载，以及通用算子。</p>
+    <details class="task-details"><summary>查看 20 道任务及 114 个用例的分布</summary>
+      <div class="table-frame" tabindex="0" role="region" aria-label="Hotspot-20 任务清单">
+        <table><thead><tr><th scope="col">任务</th><th scope="col">分类</th><th scope="col">工作负载</th><th scope="col">用例数</th></tr></thead><tbody id="task-body"></tbody></table>
+      </div>
+    </details>
+  </section>
 </main>
-
-<footer class="site">
-  <div class="wrap" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%;padding:0">
-    <span>KernelRank · 数据更新 <span id="updated">—</span></span>
-    <span id="repolink"></span>
-  </div>
-</footer>
-
-<script src="assets/app.js"></script>
+<footer class="wrap footer"><span>KernelRank</span><a href="https://github.com/kernelrank/kernelrank.github.io">GitHub ↗</a></footer>
 </body>
 </html>
