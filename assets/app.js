@@ -61,8 +61,14 @@ const STRINGS = {
     search_status: (limit) => `${limit}。搜索阶段以同卡 eager 为起点；token 轨迹未覆盖该预算时留空。`,
     cost_title: "性能与 API 成本",
     cost_desc: "每个点代表一个模型。横轴为三台设备的每题平均估算费用，纵轴为独立复测的等效加速比。",
-    cost_alt: "八个模型在平均 API 成本与等效复测加速比上的 Pareto 前沿。",
-    cost_caption: "连线标出 Pareto 前沿上的模型。在这些点上，其他模型无法以更低成本达到相同或更高的加速效果。",
+    cost_filters_aria: "成本图设备",
+    cost_caption: "连线标出 Pareto 前沿上的模型：在这些点上，其他模型无法以更低成本达到相同或更高的加速。悬停或用键盘聚焦任一模型可看具体数值；切换设备会按该设备的费用与加速重新计算前沿。",
+    chart_aria: "各模型的每题平均 API 费用与等效复测加速比散点图，连线为 Pareto 前沿。",
+    chart_x: "每题平均估算 API 费用（美元，对数刻度）",
+    chart_y: "等效复测加速比",
+    tip_cost: "API 费用 / 题：",
+    tip_speedup: "复测等效加速比：",
+    tip_front: "位于 Pareto 前沿",
     scoring_title: "评分规则",
     scoring_speed_title: "速度分 · 80 分",
     scoring_speed_body: "按独立复测结果计算每题相对于同卡 PyTorch eager 的耗时节省率，再对全部 20 题等权平均。没有通过复测或慢于 eager 的题，速度收益记为零。",
@@ -134,8 +140,14 @@ const STRINGS = {
     search_status: (limit) => `${limit}. Search starts from eager on the same card; a row is left blank where the token trace does not cover the budget.`,
     cost_title: "Performance and API cost",
     cost_desc: "Each point is one model. The horizontal axis is the estimated average cost per task across the three devices; the vertical axis is the equivalent speedup from independent re-measurement.",
-    cost_alt: "Pareto front of eight models over average API cost and equivalent re-measured speedup.",
-    cost_caption: "The connected points mark the Pareto front: no other model reaches the same or a higher speedup at a lower cost.",
+    cost_filters_aria: "Cost chart device",
+    cost_caption: "The connected points mark the Pareto front: no other model reaches the same or a higher speedup at a lower cost. Hover or focus a model for its numbers; switching device recomputes the front from that device's cost and speedup.",
+    chart_aria: "Scatter plot of mean API cost per task against equivalent re-measured speedup for each model, with the Pareto front connected.",
+    chart_x: "Mean estimated API cost per task (USD, log scale)",
+    chart_y: "Equivalent re-measured speedup",
+    tip_cost: "API cost / task: ",
+    tip_speedup: "Re-measured speedup: ",
+    tip_front: "On the Pareto front",
     scoring_title: "Scoring",
     scoring_speed_title: "Speed · 80 points",
     scoring_speed_body: "From the independent re-measurement, each task's latency saving is taken against PyTorch eager on the same card, then averaged with equal weight over all 20 tasks. A task that fails re-measurement, or runs slower than eager, contributes no speed gain.",
@@ -192,6 +204,10 @@ function applyStaticText() {
     node.alt = t(node.dataset.i18nAlt);
   }
   renderPageviews();
+  if (cost.data) {
+    renderCostFilters();
+    renderCost();
+  }
 }
 
 /* Public view counter, served by GoatCounter; stays hidden if it cannot be read. */
@@ -379,6 +395,215 @@ function renderTasks(tasks) {
   }));
 }
 
+/* --------------------------------------------- cost / speedup scatter plot */
+
+const cost = { device: "overall", data: null, search: null };
+
+const measureText = (() => {
+  const context = document.createElement("canvas").getContext("2d");
+  return (text, font) => { context.font = font; return context.measureText(text).width; };
+})();
+
+function svgNode(tag, attributes, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const name in attributes) node.setAttribute(name, attributes[name]);
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+/* Cheapest first, keeping the best speedup seen: a point is on the front when
+   nothing cheaper is at least as fast. */
+function costSeries() {
+  const rows = cost.data.entries
+    .filter((row) => row.backend === cost.device)
+    .map((row) => ({
+      model: row.model,
+      logo: row.logo,
+      savings: row.savings,
+      speedup: 1 / (1 - row.savings / 100),
+      cost: cost.device === "overall"
+        ? row.cost
+        : cost.search[cost.device].find((item) => item.model === row.model).cost,
+    }))
+    .sort((a, b) => a.cost - b.cost);
+  let best = -Infinity;
+  for (const row of rows) {
+    row.front = row.speedup > best;
+    if (row.front) best = row.speedup;
+  }
+  return rows;
+}
+
+function renderCostFilters() {
+  $("cost-filters").replaceChildren(...cost.data.backends.map((backend) => {
+    const button = element("button", backendName(backend));
+    button.type = "button";
+    button.value = backend[0];
+    button.setAttribute("aria-pressed", String(backend[0] === cost.device));
+    button.addEventListener("click", () => {
+      cost.device = backend[0];
+      renderCostFilters();
+      renderCost();
+    });
+    return button;
+  }));
+}
+
+function renderCost() {
+  const host = $("cost-chart");
+  if (!cost.data) return;
+  const rows = costSeries();
+  const width = Math.max(320, Math.round(host.clientWidth || 860));
+  const compact = width < 640;
+  const height = Math.round(Math.min(520, Math.max(330, width * 0.6)));
+  const pad = { top: 22, right: compact ? 18 : 30, bottom: 56, left: compact ? 58 : 64 };
+  const radius = compact ? 11 : 18;
+  const font = `13px ${getComputedStyle(host).fontFamily}`;
+
+  const costs = rows.map((row) => row.cost);
+  const speedups = rows.map((row) => row.speedup);
+  const xMin = Math.log10(Math.min(...costs) * 0.72);
+  const xMax = Math.log10(Math.max(...costs) * 1.4);
+  const yMin = Math.floor((Math.min(...speedups) - 0.06) * 10) / 10;
+  const yMax = Math.ceil((Math.max(...speedups) + 0.06) * 10) / 10;
+  const x = (value) => pad.left + ((Math.log10(value) - xMin) / (xMax - xMin)) * (width - pad.left - pad.right);
+  const y = (value) => height - pad.bottom - ((value - yMin) / (yMax - yMin)) * (height - pad.top - pad.bottom);
+
+  const svg = svgNode("svg", {
+    viewBox: `0 0 ${width} ${height}`, width, height,
+    role: "img", "aria-label": t("chart_aria"),
+  });
+
+  for (let value = yMin; value <= yMax + 1e-9; value += 0.2) {
+    const at = Number(value.toFixed(2));
+    svg.append(svgNode("line", { class: "grid", x1: pad.left, x2: width - pad.right, y1: y(at), y2: y(at) }));
+    svg.append(svgNode("text", {
+      x: pad.left - 9, y: y(at) + 4, "text-anchor": "end", "font-size": compact ? 11 : 12,
+    }, `${at.toFixed(1)}×`));
+  }
+
+  for (const at of [0.5, 1, 2, 5, 10, 20, 50, 100, 200]) {
+    if (Math.log10(at) < xMin || Math.log10(at) > xMax) continue;
+    svg.append(svgNode("text", {
+      x: x(at), y: height - pad.bottom + 20, "text-anchor": "middle", "font-size": 12,
+    }, String(at)));
+  }
+
+  svg.append(svgNode("line", {
+    class: "grid", x1: pad.left, x2: width - pad.right,
+    y1: height - pad.bottom, y2: height - pad.bottom,
+  }));
+  svg.append(svgNode("text", {
+    class: "axis-title", x: (pad.left + width - pad.right) / 2, y: height - 10, "text-anchor": "middle",
+  }, t("chart_x")));
+  const titleX = compact ? 11 : 15;
+  const titleY = (pad.top + height - pad.bottom) / 2;
+  const yTitle = svgNode("text", {
+    class: "axis-title", x: titleX, y: titleY, "text-anchor": "middle",
+    "font-size": compact ? 12 : 13,
+    transform: `rotate(-90 ${titleX} ${titleY})`,
+  }, t("chart_y"));
+  svg.append(yTitle);
+
+  const placedPoints = rows.map((row) => ({ cx: x(row.cost), cy: y(row.speedup), r: radius }));
+  const front = rows.filter((row) => row.front);
+  svg.append(svgNode("polyline", {
+    class: "front",
+    points: front.map((row) => `${x(row.cost)},${y(row.speedup)}`).join(" "),
+  }));
+
+  const placedLabels = [];
+  const labelLayer = svgNode("g", { class: "labels" });
+
+  /* Try the offsets in order and keep the first clear one; if every candidate
+     collides, keep the one that collides least rather than stacking blindly. */
+  function placeLabel(cx, cy, text) {
+    const w = measureText(text, font);
+    const candidates = [
+      [cx, cy - radius - 11, "middle"], [cx, cy + radius + 20, "middle"],
+      [cx + radius + 10, cy + 5, "start"], [cx - radius - 10, cy + 5, "end"],
+      [cx + radius + 6, cy - radius + 1, "start"], [cx - radius - 6, cy - radius + 1, "end"],
+      [cx + radius + 6, cy + radius + 12, "start"], [cx - radius - 6, cy + radius + 12, "end"],
+      [cx, cy - radius - 28, "middle"], [cx, cy + radius + 37, "middle"],
+    ];
+    let bestBox = null;
+    let bestCost = Infinity;
+    for (const [tx, ty, anchor] of candidates) {
+      const left = anchor === "middle" ? tx - w / 2 : anchor === "start" ? tx : tx - w;
+      const box = { x0: left - 3, y0: ty - 13, x1: left + w + 3, y1: ty + 4, at: [tx, ty, anchor] };
+      if (box.x0 < 2 || box.x1 > width - 2 || box.y0 < 2 || box.y1 > height - pad.bottom + 10) continue;
+      let overlap = 0;
+      for (const other of placedLabels) {
+        overlap += Math.max(0, Math.min(box.x1, other.x1) - Math.max(box.x0, other.x0))
+                 * Math.max(0, Math.min(box.y1, other.y1) - Math.max(box.y0, other.y0));
+      }
+      for (const point of placedPoints) {
+        const near = { x0: point.cx - point.r - 3, y0: point.cy - point.r - 3,
+                       x1: point.cx + point.r + 3, y1: point.cy + point.r + 3 };
+        overlap += Math.max(0, Math.min(box.x1, near.x1) - Math.max(box.x0, near.x0))
+                 * Math.max(0, Math.min(box.y1, near.y1) - Math.max(box.y0, near.y0));
+      }
+      if (overlap === 0) { placedLabels.push(box); return box.at; }
+      if (overlap < bestCost) { bestCost = overlap; bestBox = box; }
+    }
+    const box = bestBox || { at: [cx, cy - radius - 11, "middle"], x0: cx, y0: cy, x1: cx, y1: cy };
+    placedLabels.push(box);
+    return box.at;
+  }
+
+  const tip = document.createElement("div");
+  tip.className = "chart-tip";
+  tip.hidden = true;
+
+  rows.forEach((row, index) => {
+    const { cx, cy } = placedPoints[index];
+    const group = svgNode("g", {
+      class: `point${row.front ? " on-front" : ""}`,
+      tabindex: "0", role: "button",
+      "aria-label": `${row.model}: ${usd(row.cost)}, ${row.speedup.toFixed(2)}×`,
+    });
+    group.append(svgNode("circle", { class: "ring", cx, cy, r: radius }));
+    const size = radius * 1.3;
+    group.append(svgNode("image", {
+      href: `assets/${row.logo}.svg`, x: cx - size / 2, y: cy - size / 2,
+      width: size, height: size, preserveAspectRatio: "xMidYMid meet",
+    }));
+    if (!compact) {
+      const [tx, ty, anchor] = placeLabel(cx, cy, row.model);
+      const label = svgNode("text", { class: "point-label", x: tx, y: ty, "text-anchor": anchor }, row.model);
+      labelLayer.append(label);
+      group.addEventListener("mouseenter", () => label.classList.add("active"));
+      group.addEventListener("mouseleave", () => label.classList.remove("active"));
+    }
+    group.append(svgNode("circle", { class: "hit", cx, cy, r: radius + 10 }));
+
+    const show = () => {
+      for (const other of svg.querySelectorAll(".point.active")) other.classList.remove("active");
+      group.classList.add("active");
+      tip.replaceChildren(
+        element("b", row.model),
+        element("div", `${t("tip_cost")}${usd(row.cost)}`),
+        element("div", `${t("tip_speedup")}${row.speedup.toFixed(2)}× (${row.savings.toFixed(1)}%)`),
+        ...(row.front ? [element("div", t("tip_front"), "front-note")] : [])
+      );
+      tip.hidden = false;
+      const box = tip.getBoundingClientRect();
+      const left = cx + 16 + box.width > width ? cx - 16 - box.width : cx + 16;
+      tip.style.left = `${Math.max(2, left)}px`;
+      tip.style.top = `${Math.max(2, cy - box.height / 2)}px`;
+    };
+    const hide = () => { group.classList.remove("active"); tip.hidden = true; };
+    group.addEventListener("mouseenter", show);
+    group.addEventListener("mouseleave", hide);
+    group.addEventListener("focus", show);
+    group.addEventListener("blur", hide);
+    svg.append(group);
+  });
+
+  svg.append(labelLayer);
+  host.replaceChildren(svg, tip);
+}
+
 /* -------------------------------------------------------------------- boot */
 
 async function load(path) {
@@ -412,6 +637,15 @@ Promise.all(["data/leaderboard.json", "data/search.json", "data/tasks.json"].map
     renderTasks(tasks);
     renderBoard(data, search);
     renderSearch(search, overall);
+    cost.data = data;
+    cost.search = search;
+    renderCostFilters();
+    renderCost();
+    let pending = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(renderCost);
+    }).observe($("cost-chart"));
   })
   .catch(() => {
     $("load-error").textContent = t("load_error");

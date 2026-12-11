@@ -68,7 +68,11 @@
   <section class="section" id="cost" aria-labelledby="cost-title">
     <h2 id="cost-title" data-i18n="cost_title">性能与 API 成本</h2>
     <p class="description" data-i18n="cost_desc">每个点代表一个模型。横轴为三台设备的每题平均估算费用，纵轴为独立复测的等效加速比。</p>
-    <figure class="figure"><img width="1350" height="1044" src="assets/figures/api-cost.webp" loading="lazy" data-i18n-alt="cost_alt" alt="八个模型在平均 API 成本与等效复测加速比上的 Pareto 前沿。"><figcaption data-i18n="cost_caption">连线标出 Pareto 前沿上的模型。在这些点上，其他模型无法以更低成本达到相同或更高的加速效果。</figcaption></figure>
+    <div class="filters" id="cost-filters" data-i18n-aria-label="cost_filters_aria" aria-label="成本图设备" role="group"></div>
+    <figure class="figure">
+      <div class="chart" id="cost-chart"></div>
+      <figcaption data-i18n="cost_caption">连线标出 Pareto 前沿上的模型。在这些点上，其他模型无法以更低成本达到相同或更高的加速效果。悬停或用键盘聚焦任一模型可看具体数值。</figcaption>
+    </figure>
   </section>
 
   <section class="section" id="scoring" aria-labelledby="scoring-title">
