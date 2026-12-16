@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KernelRank · 跨加速卡算子优化评测</title>
+<title>KernelRank: Benchmarking LLM Kernel Optimization for RSI Infrastructure across GPU, PPU, and NPU</title>
 <meta name="description" content="KernelRank 在三种 AI 加速卡上评测八个语言模型的多轮算子优化能力，比较独立复测成绩、搜索预算和 API 成本。">
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/app.js" defer></script>
@@ -12,16 +12,23 @@
 <header class="masthead">
   <nav class="wrap navigation" data-i18n-aria-label="nav_aria" aria-label="站点导航">
     <a href="#" class="wordmark">KernelRank</a>
-    <div class="nav-links"><a href="#leaderboard" data-i18n="nav_board">排行榜</a><a href="#budgets" data-i18n="nav_budgets">预算对比</a><a href="#scoring" data-i18n="nav_scoring">评分规则</a><button type="button" class="lang-toggle" id="lang-toggle" lang="en">EN</button></div>
+    <div class="nav-links"><a href="#leaderboard" data-i18n="nav_board">排行榜</a><a href="#budgets" data-i18n="nav_budgets">预算对比</a><a href="#scoring" data-i18n="nav_scoring">评分规则</a></div>
+    <div class="nav-actions">
+      <button type="button" class="lang-toggle" id="lang-toggle" lang="en">EN</button>
+      <a class="repo-link" href="https://github.com/kernelrank/kernelrank.github.io">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub <span class="repo-stars"><span aria-hidden="true">★</span><span id="star-count" hidden></span></span>
+      </a>
+    </div>
   </nav>
 </header>
 <main class="wrap">
   <section class="hero">
-    <h1>How Language Models Refine Native Kernels Across Accelerators</h1>
+    <h1>Benchmarking LLM Kernel Optimization for RSI Infrastructure across GPU, PPU, and NPU</h1>
     <p data-i18n="hero_lede">在相同的 20 道任务上比较八个大语言模型。模型根据真机反馈多轮修改实现，最终得分结合独立复测的耗时节省和正确性。</p>
     <div class="hero-links">
       <a class="primary" href="#leaderboard"><span data-i18n="hero_cta_board">查看排行榜</span> <span aria-hidden="true">↓</span></a>
-      <a href="assets/kernelrank-paper.pdf"><span data-i18n="hero_cta_paper">阅读论文</span> <span aria-hidden="true">↗</span></a>
+      <a href="https://arxiv.org/abs/2612.24105"><span data-i18n="hero_cta_paper">阅读论文</span> <span aria-hidden="true">↗</span></a>
     </div>
   </section>
   <dl class="facts">

@@ -11,7 +11,6 @@ const STRINGS = {
   zh: {
     toggle: "EN",
     toggleLang: "en",
-    title: "KernelRank · 跨加速卡算子优化评测",
     description: "KernelRank 在三种 AI 加速卡上评测八个语言模型的多轮算子优化能力，比较独立复测成绩、搜索预算和 API 成本。",
     nav_aria: "站点导航",
     nav_board: "排行榜",
@@ -90,7 +89,6 @@ const STRINGS = {
   en: {
     toggle: "中文",
     toggleLang: "zh-CN",
-    title: "KernelRank · Kernel optimization across accelerators",
     description: "KernelRank evaluates eight language models on multi-round kernel optimization across three AI accelerators, comparing independently re-measured results, search budgets and API cost.",
     nav_aria: "Site navigation",
     nav_board: "Leaderboard",
@@ -189,7 +187,6 @@ const backendName = ([, zh, en]) => (state.lang === "en" && en) || zh;
 
 function applyStaticText() {
   document.documentElement.lang = state.lang === "en" ? "en" : "zh-CN";
-  document.title = t("title");
   document.querySelector('meta[name="description"]').content = t("description");
   const toggle = $("lang-toggle");
   toggle.textContent = t("toggle");
@@ -650,3 +647,14 @@ Promise.all(["data/leaderboard.json", "data/search.json", "data/tasks.json"].map
     $("load-error").textContent = t("load_error");
     $("load-error").hidden = false;
   });
+
+// The repository link remains usable if GitHub is unavailable or rate-limited.
+fetch("https://api.github.com/repos/kernelrank/kernelrank.github.io")
+  .then(response => response.ok ? response.json() : null)
+  .then(repo => {
+    if (!Number.isInteger(repo?.stargazers_count)) return;
+    const count = document.getElementById("star-count");
+    count.textContent = repo.stargazers_count.toLocaleString("en-US");
+    count.hidden = false;
+  })
+  .catch(() => {});
