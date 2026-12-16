@@ -4,8 +4,6 @@
   <a href="https://kernelrank.github.io/"><img src="assets/readme/project.svg" alt="Project Website" height="40"></a>
   <a href="https://arxiv.org/abs/2612.24105"><img src="assets/readme/paper.svg" alt="arXiv Paper" height="40"></a>
   <a href="https://kernelrank.github.io/#leaderboard"><img src="assets/readme/leaderboard.svg" alt="Leaderboard" height="40"></a>
-  <a href="https://kernelrank.github.io/#budgets"><img src="assets/readme/budgets.svg" alt="Search Budgets" height="40"></a>
-  <a href="https://kernelrank.github.io/#cost"><img src="assets/readme/cost.svg" alt="API Cost" height="40"></a>
 </div>
 
 **How much faster can an LLM make a kernel with feedback from real hardware?** KernelRank gives eight models the same 20 tasks on three accelerators. Each model can test up to 80 implementations per task on each device, using compiler errors, correctness checks, and timing results to guide its revisions. We independently retest the fastest eligible implementation against PyTorch eager on the same device.
