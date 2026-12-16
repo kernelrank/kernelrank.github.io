@@ -648,13 +648,21 @@ Promise.all(["data/leaderboard.json", "data/search.json", "data/tasks.json"].map
     $("load-error").hidden = false;
   });
 
-// The repository link remains usable if GitHub is unavailable or rate-limited.
-fetch("https://api.github.com/repos/kernelrank/kernelrank.github.io")
-  .then(response => response.ok ? response.json() : null)
-  .then(repo => {
-    if (!Number.isInteger(repo?.stargazers_count)) return;
-    const count = document.getElementById("star-count");
-    count.textContent = repo.stargazers_count.toLocaleString("en-US");
-    count.hidden = false;
-  })
-  .catch(() => {});
+// Keep the last known star count when GitHub is unreachable.
+async function loadStars() {
+  const count = document.getElementById("star-count");
+  const key = "kernelrank-github-stars";
+  try {
+    const cached = localStorage.getItem(key);
+    if (cached) count.textContent = cached;
+  } catch { /* Storage may be disabled. */ }
+  try {
+    const response = await fetch("https://api.github.com/repos/kernelrank/kernelrank.github.io");
+    if (!response.ok) return;
+    const { stargazers_count: stars } = await response.json();
+    if (!Number.isInteger(stars) || stars < 0) return;
+    count.textContent = stars.toLocaleString("en-US");
+    localStorage.setItem(key, count.textContent);
+  } catch { /* Keep the cached count or the placeholder. */ }
+}
+loadStars();
