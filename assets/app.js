@@ -171,7 +171,7 @@ function initialLanguage() {
     const saved = localStorage.getItem("kernelrank-lang");
     if (saved === "zh" || saved === "en") return saved;
   } catch (error) { /* storage blocked */ }
-  return (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+  return "en";
 }
 
 const state = { backend: "overall", key: "score", descending: true, lang: initialLanguage() };
