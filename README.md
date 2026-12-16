@@ -1,16 +1,18 @@
 <div align="center">
-
-# KernelRank
-
-**Benchmarking LLM Kernel Optimization for RSI Infrastructure across GPU, PPU, and NPU**
-
-[**Explore the leaderboard**](https://kernelrank.github.io/#leaderboard) · [**Read the paper**](https://arxiv.org/abs/2612.24105) · [Compare budgets](https://kernelrank.github.io/#budgets) · [API cost](https://kernelrank.github.io/#cost)
-
-**8 LLMs** · **3 accelerators** · **20 tasks** · **114 test cases** · **80 candidate evaluations per search**
-
+  <a href="https://kernelrank.github.io/"><img src="assets/readme/banner.png" alt="KernelRank" width="100%"></a>
+  <h3>Benchmarking LLM Kernel Optimization for RSI Infrastructure across GPU, PPU, and NPU</h3>
+  <a href="https://kernelrank.github.io/"><img src="assets/readme/project.svg" alt="Project Website" height="40"></a>
+  <a href="https://arxiv.org/abs/2612.24105"><img src="assets/readme/paper.svg" alt="arXiv Paper" height="40"></a>
+  <a href="https://kernelrank.github.io/#leaderboard"><img src="assets/readme/leaderboard.svg" alt="Leaderboard" height="40"></a>
+  <a href="https://kernelrank.github.io/#budgets"><img src="assets/readme/budgets.svg" alt="Search Budgets" height="40"></a>
+  <a href="https://kernelrank.github.io/#cost"><img src="assets/readme/cost.svg" alt="API Cost" height="40"></a>
 </div>
 
-How much faster can a language model make a kernel after testing its code on real hardware? KernelRank gives each model the same operator specification and input cases, then lets it revise its code using compiler errors, correctness checks, and timing feedback. We independently retest the fastest eligible implementation against PyTorch eager on the target device.
+**How much faster can an LLM make a kernel with feedback from real hardware?** KernelRank gives eight models the same 20 tasks on three accelerators. Each model can test up to 80 implementations per task on each device, using compiler errors, correctness checks, and timing results to guide its revisions. We independently retest the fastest eligible implementation against PyTorch eager on the same device.
+
+<a href="assets/readme/figure-1.png"><img src="assets/readme/figure-1.png" width="100%" alt="KernelRank Figure 1. Model N leads the three-device ranking with 57.83 points. Model A achieves a similar speedup at about 40% of the estimated API cost."></a>
+
+**Figure 1. KernelRank at a glance.** The left panel shows scores on each accelerator and the three-device average. The right panel compares speedup with estimated API cost per task. In the paper, Model N and Model A correspond to Gemini 4 Neon and GPT-6.2 Astra, respectively.
 
 ## Cross-platform leaderboard
 

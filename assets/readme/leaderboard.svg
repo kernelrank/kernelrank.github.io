@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="42" viewBox="0 0 156 42">
+  <title>Leaderboard</title>
+  <rect width="156" height="42" rx="9" fill="#096a64"/>
+  <g transform="translate(15 10.5) scale(.875)" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21V10h6v11 M8 21V4h8v17 M16 21v-7h6v7 M1 21h22"/></g>
+  <text x="93.0" y="26.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="white">Leaderboard</text>
+</svg>
