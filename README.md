@@ -6,7 +6,9 @@
   <a href="https://kernelrank.github.io/#leaderboard"><img src="assets/readme/leaderboard.svg" alt="Leaderboard" height="40"></a>
 </div>
 
-**How much faster can an LLM make a kernel with feedback from real hardware?** KernelRank gives eight models the same 20 tasks on three accelerators. Each model can test up to 80 implementations per task on each device, using compiler errors, correctness checks, and timing results to guide its revisions. We independently retest the fastest eligible implementation against PyTorch eager on the same device.
+**Can large language models help improve the computing infrastructure used to train and run AI models?** Autonomous kernel optimization is one of the foundational capabilities needed to build more efficient infrastructure for recursive self-improvement (RSI).
+
+KernelRank evaluates this capability by giving eight LLMs the same 20 tasks on three accelerators. Each model uses compiler diagnostics, correctness checks, and timing results to refine its code over 80 candidate evaluations per task and device. We independently retest the fastest eligible implementation against PyTorch eager on the same device.
 
 <a href="assets/readme/figure-1.png"><img src="assets/readme/figure-1.png" width="100%" alt="KernelRank Figure 1. Gemini 4 Neon leads the three-device ranking with 57.83 points. GPT-6.2 Astra achieves a similar speedup at about 40% of the estimated API cost."></a>
 
