@@ -11,7 +11,7 @@ const STRINGS = {
   zh: {
     toggle: "EN",
     toggleLang: "en",
-    description: "KernelRank 在三种 AI 加速卡上评测八个语言模型的多轮算子优化能力，比较独立复测成绩、搜索预算和 API 成本。",
+    description: "KernelRank 在 GPU、PPU 和 NPU 上评测八个大语言模型自主优化算子的能力。这是构建高效递归自我改进（RSI）基础设施的一项基础能力。",
     nav_aria: "站点导航",
     nav_board: "排行榜",
     nav_budgets: "预算对比",
@@ -89,7 +89,7 @@ const STRINGS = {
   en: {
     toggle: "中文",
     toggleLang: "zh-CN",
-    description: "KernelRank evaluates eight language models on multi-round kernel optimization across three AI accelerators, comparing independently re-measured results, search budgets and API cost.",
+    description: "KernelRank benchmarks autonomous kernel optimization by eight LLMs across GPU, PPU, and NPU platforms, evaluating a foundational capability for RSI infrastructure.",
     nav_aria: "Site navigation",
     nav_board: "Leaderboard",
     nav_budgets: "Budgets",
